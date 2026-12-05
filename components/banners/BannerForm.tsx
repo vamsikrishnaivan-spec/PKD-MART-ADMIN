@@ -12,7 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Checkbox } from "@/components/ui/checkbox"
-import { usePkdMartUpload } from "@/hooks/use-pkdmart-upload";
+import { fileToDataUrl } from "@/lib/image";
 
 interface BannerFormProps {
     initialData?: {
@@ -27,7 +27,7 @@ interface BannerFormProps {
 const BannerForm: React.FC<BannerFormProps> = ({ initialData }) => {
     const router = useRouter();
     const [loading, setLoading] = useState(false);
-    const { upload: uploadToPkdMart, loading: imageUploading } = usePkdMartUpload();
+    const [imageUploading, setImageUploading] = useState(false);
 
     const {
         register,
@@ -87,15 +87,20 @@ const BannerForm: React.FC<BannerFormProps> = ({ initialData }) => {
         const file = e.target.files?.[0];
         if (!file) return;
 
+        if (!file.type.startsWith("image/")) {
+            toast.error("Please select an image file");
+            return;
+        }
+
         try {
-            const url = await uploadToPkdMart(file);
-            if (url) {
-                setValue("imageUrl", url);
-                toast.success("Image uploaded successfully");
-            }
+            setImageUploading(true);
+            setValue("imageUrl", await fileToDataUrl(file));
+            toast.success("Image added");
         } catch (error) {
             console.error(error);
             toast.error("Image upload failed");
+        } finally {
+            setImageUploading(false);
         }
     };
 

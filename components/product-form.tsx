@@ -17,6 +17,7 @@ import {
   SelectItem,
 } from "./ui/select";
 import Link from "next/link"
+import { fileToDataUrl } from "@/lib/image"
 
 interface Category {
   _id: string;
@@ -35,29 +36,6 @@ async function createProduct(data: any) {
     throw new Error(error.error || "Failed to create product")
   }
   return response.json()
-}
-
-// Downscale before storing in MongoDB so product documents stay small
-function fileToDataUrl(file: File, max = 1024): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file)
-    const img = new Image()
-    img.onload = () => {
-      URL.revokeObjectURL(url)
-      const scale = Math.min(1, max / Math.max(img.width, img.height))
-      const canvas = document.createElement("canvas")
-      canvas.width = Math.round(img.width * scale)
-      canvas.height = Math.round(img.height * scale)
-      canvas.getContext("2d")!.drawImage(img, 0, 0, canvas.width, canvas.height)
-      // keep PNG transparency, compress everything else
-      resolve(canvas.toDataURL(file.type === "image/png" ? "image/png" : "image/jpeg", 0.8))
-    }
-    img.onerror = () => {
-      URL.revokeObjectURL(url)
-      reject(new Error("Could not read image file"))
-    }
-    img.src = url
-  })
 }
 
 async function updateProduct(id: string, data: any) {
