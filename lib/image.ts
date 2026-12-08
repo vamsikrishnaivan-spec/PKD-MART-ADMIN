@@ -1,4 +1,4 @@
-// Downscale before storing in MongoDB so documents stay small
+// Downscale first so upload requests stay small
 export function fileToDataUrl(file: File, max = 1024): Promise<string> {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file)
@@ -19,4 +19,16 @@ export function fileToDataUrl(file: File, max = 1024): Promise<string> {
     }
     img.src = url
   })
+}
+
+// Compress locally, then store on Cloudinary — MongoDB keeps only the URL
+export async function uploadImage(file: File): Promise<string> {
+  const res = await fetch("/api/upload-to-cloudinary", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ image: await fileToDataUrl(file) }),
+  })
+  const data = await res.json()
+  if (!res.ok) throw new Error(data.error || "Upload failed")
+  return data.url
 }

@@ -12,7 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Checkbox } from "@/components/ui/checkbox"
-import { fileToDataUrl } from "@/lib/image";
+import { uploadImage } from "@/lib/image";
 
 interface BannerFormProps {
     initialData?: {
@@ -94,8 +94,8 @@ const BannerForm: React.FC<BannerFormProps> = ({ initialData }) => {
 
         try {
             setImageUploading(true);
-            setValue("imageUrl", await fileToDataUrl(file));
-            toast.success("Image added");
+            setValue("imageUrl", await uploadImage(file));
+            toast.success("Image uploaded");
         } catch (error) {
             console.error(error);
             toast.error("Image upload failed");

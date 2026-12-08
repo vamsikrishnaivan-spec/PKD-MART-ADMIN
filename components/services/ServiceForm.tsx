@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { fileToDataUrl } from "@/lib/image";
+import { uploadImage } from "@/lib/image";
 import { createService, updateService } from "@/lib/actions/service.actions";
 
 interface ServiceFormProps {
@@ -106,8 +106,8 @@ const ServiceForm: React.FC<ServiceFormProps> = ({ initialData }) => {
 
         try {
             setImageUploading(true);
-            setValue("imageUrl", await fileToDataUrl(file));
-            toast.success("Image added");
+            setValue("imageUrl", await uploadImage(file));
+            toast.success("Image uploaded");
         } catch (error) {
             console.error(error);
             toast.error("Image upload failed");

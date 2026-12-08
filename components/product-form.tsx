@@ -17,7 +17,7 @@ import {
   SelectItem,
 } from "./ui/select";
 import Link from "next/link"
-import { fileToDataUrl } from "@/lib/image"
+import { uploadImage } from "@/lib/image"
 
 interface Category {
   _id: string;
@@ -173,7 +173,7 @@ export function ProductForm({ mode = "create", initialData }: ProductFormProps) 
       setLoadingUPC(false)
     }
   }
-  // 📸 Read the image and store it with the product in MongoDB
+  // 📸 Upload the image to Cloudinary, keep only the URL on the product
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
@@ -185,9 +185,9 @@ export function ProductForm({ mode = "create", initialData }: ProductFormProps) 
 
     try {
       setReading(true)
-      const dataUrl = await fileToDataUrl(file)
-      setFormData((prev) => ({ ...prev, imageUrl: dataUrl }))
-      toast({ title: "Image added", description: "It will be saved with the product." })
+      const url = await uploadImage(file)
+      setFormData((prev) => ({ ...prev, imageUrl: url }))
+      toast({ title: "Image uploaded", description: "Saved to Cloudinary." })
     } catch (error: any) {
       toast({ title: "Upload failed", description: error.message, variant: "destructive" })
     } finally {

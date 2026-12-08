@@ -7,7 +7,8 @@
     "dev": "next dev",
     "lint": "next lint",
     "start": "next start",
-    "prod": "next build && next start"
+    "prod": "next build && next start",
+    "migrate:images": "node scripts/migrate-images-to-cloudinary.mjs"
   },
   "dependencies": {
     "@aws-sdk/credential-providers": "latest",
