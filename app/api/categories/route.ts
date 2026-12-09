@@ -24,7 +24,7 @@ export const POST = async (req: NextRequest) => {
         }
 
         await getDatabase();
-        const { name, slug, imageUrl } = await req.json();
+        const { name, slug, imageUrl, status } = await req.json();
 
         if (!name || !slug || !imageUrl) {
             return new NextResponse("Not enough data to create a category", { status: 400 });
@@ -34,6 +34,7 @@ export const POST = async (req: NextRequest) => {
             name,
             slug,
             imageUrl,
+            status: status === 0 ? 0 : 1,
         });
 
         return NextResponse.json(newCategory, { status: 200 });

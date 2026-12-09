@@ -29,7 +29,7 @@ export const PUT = async (req: NextRequest, { params }: { params: { id: string }
         }
 
         await getDatabase();
-        const { name, slug, imageUrl } = await req.json();
+        const { name, slug, imageUrl, status } = await req.json();
 
         if (!name || !slug) {
             return new NextResponse("Name and Slug are required", { status: 400 });
@@ -37,7 +37,7 @@ export const PUT = async (req: NextRequest, { params }: { params: { id: string }
 
         const category = await Category.findByIdAndUpdate(
             params.id,
-            { name, slug, imageUrl },
+            { name, slug, imageUrl, ...(status === 0 || status === 1 ? { status } : {}) },
             { new: true }
         );
 

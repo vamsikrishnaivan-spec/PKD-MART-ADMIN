@@ -19,6 +19,7 @@ interface CategoryFormProps {
         name: string;
         slug: string;
         imageUrl: string;
+        status?: number;
     } | null;
 }
 
@@ -35,15 +36,17 @@ const CategoryForm: React.FC<CategoryFormProps> = ({ initialData }) => {
         formState: { errors },
     } = useForm({
         defaultValues: initialData
-            ? initialData
+            ? { ...initialData, status: initialData.status ?? 1 }
             : {
                 name: "",
                 slug: "",
                 imageUrl: "",
+                status: 1,
             },
     });
 
     const imageUrl = watch("imageUrl");
+    const status = watch("status");
 
     const onSubmit = async (data: any) => {
         try {
@@ -193,6 +196,34 @@ const CategoryForm: React.FC<CategoryFormProps> = ({ initialData }) => {
                                         </div>
                                     )}
                                 </div>
+                            </div>
+
+                            <div className="space-y-2">
+                                <Label>Status</Label>
+                                <input type="hidden" {...register("status", { valueAsNumber: true })} />
+                                <div className="flex gap-2">
+                                    <Button
+                                        type="button"
+                                        variant={status === 1 ? "default" : "outline"}
+                                        onClick={() => setValue("status", 1)}
+                                        disabled={loading}
+                                    >
+                                        Active
+                                    </Button>
+                                    <Button
+                                        type="button"
+                                        variant={status === 0 ? "destructive" : "outline"}
+                                        onClick={() => setValue("status", 0)}
+                                        disabled={loading}
+                                    >
+                                        Inactive
+                                    </Button>
+                                </div>
+                                <p className="text-sm text-muted-foreground">
+                                    {status === 1
+                                        ? "Visible on the storefront"
+                                        : "Hidden from the storefront"}
+                                </p>
                             </div>
 
                             <Button disabled={loading || imageUploading} className="ml-auto" type="submit">
